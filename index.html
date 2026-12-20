@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OfertyHub: opis aplikacji</title>
+<meta name="description" content="OfertyHub to prywatna aplikacja jednego sprzedawcy do obsługi własnych ofert i zamówień w Allegro przez oficjalne API.">
+<style>
+  :root { --bg:#ffffff; --fg:#1d2430; --muted:#5b6575; --line:#dde2ea; --accent:#0b5cad; --card:#f5f7fa; color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141a22; --fg:#e8ecf2; --muted:#9aa5b5; --line:#2a3340; --accent:#6db1ff; --card:#1b232d; color-scheme: dark; } }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 .5rem; }
+  h2 { font-size: 1.2rem; margin: 2.2rem 0 .5rem; }
+  p, li { max-width: 65ch; }
+  .lead { color: var(--muted); font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: .75rem 0; font-size: .95rem; }
+  th, td { text-align: left; padding: .55rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .9rem 1.1rem; }
+  a { color: var(--accent); }
+  code { background: var(--card); padding: .05rem .3rem; border-radius: 4px; }
+  footer { margin-top: 3rem; color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>OfertyHub</h1>
+  <p class="lead">Prywatna aplikacja jednego sprzedawcy do obsługi własnych ofert i zamówień w Allegro przez oficjalne API Allegro.</p>
+
+  <h2>Czym jest OfertyHub</h2>
+  <p>OfertyHub to panel internetowy używany wyłącznie przez właściciela jednego sklepu na Allegro (sklep KupDobrze). Nie jest usługą publiczną, nie ma rejestracji użytkowników i nie obsługuje kont innych sprzedawców. Aplikacja łączy się tylko z kontem Allegro właściciela, po jego jednorazowej zgodzie (autoryzacja OAuth2, Device Flow).</p>
+
+  <h2>Do czego aplikacja używa API Allegro</h2>
+  <table>
+    <thead><tr><th>Funkcja</th><th>Zasoby API</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Pobieranie własnych ofert (cena, stan, status), zdarzenia ofert</td><td><code>GET /sale/offers</code>, <code>/sale/offer-events</code></td><td>działa w testach (piaskownica)</td></tr>
+      <tr><td>Przygotowanie oferty (szkic) i wysłanie jej jako nieaktywnej, po akceptacji właściciela; dopasowanie produktu z katalogu po EAN</td><td><code>/sale/product-offers</code>, <code>/sale/categories</code>, <code>/sale/products</code></td><td>działa w testach (piaskownica)</td></tr>
+      <tr><td>Zmiana ceny i stanu własnych ofert, po zatwierdzeniu każdej zmiany przez właściciela</td><td><code>/sale/offer-price-change-commands/{id}</code>, <code>/sale/offer-quantity-change-commands/{id}</code></td><td>cena: w testach (piaskownica); stan: planowane</td></tr>
+      <tr><td>Ustawienia sprzedaży (cenniki dostawy, polityka zwrotów i reklamacji, producenci GPSR)</td><td><code>/sale/shipping-rates</code>, <code>/after-sales-service-conditions/*</code>, <code>/sale/responsible-producers</code></td><td>działa w testach (piaskownica)</td></tr>
+      <tr><td>Pobieranie własnych zamówień do realizacji</td><td><code>/order/events</code>, <code>/order/checkout-forms</code></td><td>działa w testach (piaskownica)</td></tr>
+      <tr><td>Zgłaszanie numeru przesyłki i statusu realizacji</td><td><code>/order/checkout-forms/{id}/shipments</code>, <code>/fulfillment</code></td><td>planowane</td></tr>
+      <tr><td>Opłaty i prowizje do wyliczenia marży i zysku</td><td><code>/billing/billing-entries</code>, <code>/pricing/offer-fee-preview</code></td><td>planowane</td></tr>
+      <tr><td>Wiadomości od kupujących i dyskusje: powiadomienia o terminach, odpowiedzi pisze człowiek</td><td><code>/messaging/*</code>, <code>/sale/disputes</code></td><td>planowane</td></tr>
+      <tr><td>Zwroty, reklamacje i jakość sprzedaży: powiadomienia</td><td><code>/order/customer-returns</code>, <code>/sale/quality</code></td><td>planowane</td></tr>
+    </tbody>
+  </table>
+  <p>Aplikacja jest dopiero uruchamiana. Dotychczas działała wyłącznie w środowisku testowym Allegro (piaskownica). Wszystkie funkcje oznaczone jako planowane będą dodawane stopniowo, wyłącznie w zakresie opisanym w tabeli.</p>
+
+  <h2>Zasady, których aplikacja przestrzega</h2>
+  <ul>
+    <li>Dostęp tylko do danych konta właściciela. Aplikacja nie pobiera przez API danych innych sprzedawców ani ofert konkurencji.</li>
+    <li>Zmiany w ofertach (ceny, publikacja) wymagają potwierdzenia właściciela w panelu. Każda zmiana trafia do dziennika i można ją cofnąć.</li>
+    <li>Treści tworzone z pomocą AI są oznaczane zgodnie z wymaganiami Allegro.</li>
+    <li>Dane kupujących są przechowywane tylko tak długo, jak potrzeba do realizacji zamówienia, a dane adresowe są usuwane po 90 dniach.</li>
+    <li>Panel aplikacji nie jest publicznie dostępny w internecie: działa na prywatnym serwerze właściciela i jest osiągalny tylko przez zaszyfrowaną sieć prywatną (VPN).</li>
+    <li>Wiadomości do kupujących pisze człowiek; aplikacja może najwyżej podpowiedzieć szkic odpowiedzi, którego nie wysyła sama.</li>
+    <li>Klucze i tokeny dostępu są przechowywane po stronie serwera, w postaci zaszyfrowanej. Nie są udostępniane osobom trzecim.</li>
+    <li>Zapytania do API są wysyłane z nagłówkiem <code>User-Agent</code> zgodnym z nazwą aplikacji i z zachowaniem limitów Allegro.</li>
+  </ul>
+
+  <h2>Kontakt</h2>
+  <div class="box">
+    <p><strong>KupDobrze/Joanna Marko</strong><br>
+    <strong>sklep.kupdobrze@gmail.com</strong></p>
+  </div>
+
+  <footer>OfertyHub. Strona opisuje aplikację na potrzeby rejestracji w Allegro i nie jest ofertą handlową.</footer>
+</main>
+</body>
+</html>
